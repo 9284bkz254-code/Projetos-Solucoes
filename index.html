@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portfólio de Projetos — DETI/GETI</title>
+<style>
+  :root{
+    --navy:#21295C; --deep-blue:#065A82; --teal:#1C7293;
+    --bg:#F6F8FA; --card:#FFFFFF; --card-alt:#F2F6F8;
+    --border:#E1E7EC; --text:#2B333A; --muted:#5B6B76;
+    --green-bg:#E4F2E8; --green:#2E7D46;
+    --amber-bg:#FBEBD2; --amber:#C77700;
+    --red-bg:#F8E1DE; --red:#B23A2E;
+    --gray-bg:#ECEEF0; --gray:#5B6B76;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:Calibri, Arial, "Segoe UI", sans-serif;
+    background:var(--bg); color:var(--text);
+  }
+  header{
+    background:var(--navy); color:#fff; padding:20px 28px;
+    display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;
+  }
+  header h1{margin:0; font-size:21px; font-weight:600;}
+  header p{margin:4px 0 0; font-size:13px; color:#C7CCE0;}
+  .source-info{font-size:12px; color:#C7CCE0; text-align:right;}
+  .source-info button{
+    margin-top:6px; background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.35);
+    border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;
+  }
+  .source-info button:hover{background:rgba(255,255,255,0.22);}
+
+  .summary{
+    display:flex; gap:12px; padding:16px 28px 0; flex-wrap:wrap;
+  }
+  .pill{
+    background:var(--card); border:1px solid var(--border); border-radius:10px;
+    padding:10px 16px; min-width:110px;
+  }
+  .pill .n{font-size:22px; font-weight:600; color:var(--navy);}
+  .pill .l{font-size:11.5px; color:var(--muted);}
+  .pill.pill-red .n{color:var(--red);}
+  .pill.pill-amber .n{color:var(--amber);}
+  .pill.pill-green .n{color:var(--green);}
+
+  .controls{
+    display:flex; gap:10px; padding:16px 28px; flex-wrap:wrap; align-items:center;
+  }
+  .controls input[type=text], .controls select{
+    padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px;
+    font-family:inherit; background:#fff; color:var(--text);
+  }
+  .controls input[type=text]{flex:1; min-width:200px;}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
+    gap:14px; padding:0 28px 32px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; cursor:pointer; transition:box-shadow .15s ease;
+  }
+  .card:hover{box-shadow:0 3px 14px rgba(33,41,92,0.12);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .card-name{font-size:15px; font-weight:600; color:var(--navy); line-height:1.3;}
+  .badge{
+    font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px; white-space:nowrap;
+  }
+  .tier-tag{font-size:10.5px; color:var(--muted); margin-top:2px;}
+  .card-obj{font-size:12px; color:var(--muted); margin:8px 0; line-height:1.4; min-height:34px;}
+  .bar-bg{height:6px; background:#E7ECEF; border-radius:3px; overflow:hidden; margin:6px 0 4px;}
+  .bar-fill{height:100%; border-radius:3px;}
+  .card-meta{font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; margin-top:8px;}
+  .card-next{font-size:12px; color:var(--text); margin-top:8px; border-top:1px solid var(--border); padding-top:8px;}
+  .card-next b{color:var(--navy);}
+
+  .empty{padding:60px 28px; text-align:center; color:var(--muted); font-size:14px;}
+
+  /* Modal */
+  .overlay{
+    display:none; position:fixed; inset:0; background:rgba(20,25,50,0.5);
+    align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:#fff; border-radius:14px; max-width:820px; width:100%; padding:26px 30px 30px;
+    position:relative;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:18px; border:none; background:var(--card-alt); color:var(--navy);
+    width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer;
+  }
+  .m-title{font-size:20px; font-weight:600; color:var(--navy); margin:0 0 4px; padding-right:40px;}
+  .m-obj{font-size:13px; color:var(--muted); font-style:italic; margin:0 0 14px;}
+  .m-progress-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:4px;}
+  .m-progress-row b{color:var(--navy);}
+  .m-bar-bg{height:8px; background:#E7ECEF; border-radius:4px; overflow:hidden; margin-bottom:16px;}
+  .m-bar-fill{height:100%; border-radius:4px;}
+
+  .m-gov{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:16px;}
+  .m-box{background:var(--card-alt); border-radius:8px; padding:10px 12px;}
+  .m-box .l{font-size:10.5px; color:var(--muted); margin-bottom:2px;}
+  .m-box .v{font-size:13px; font-weight:600; color:var(--text);}
+
+  .m-cols{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;}
+  .m-col{background:var(--card-alt); border-radius:10px; padding:12px 14px;}
+  .m-col h4{margin:0 0 8px; font-size:13px; color:var(--navy); font-weight:600;}
+  .m-col table{width:100%; font-size:12px; border-collapse:collapse;}
+  .m-col td{padding:3px 0; color:var(--text);}
+  .m-col td:first-child{color:var(--muted);}
+  .m-col td:last-child{text-align:right; font-weight:600;}
+  .m-col ul{margin:0; padding-left:18px; font-size:12px; color:var(--text); line-height:1.7;}
+
+  .m-risks{background:var(--card-alt); border-radius:10px; padding:12px 14px;}
+  .m-risks h4{margin:0 0 8px; font-size:13px; color:var(--navy); font-weight:600;}
+  .risk-row{display:flex; gap:10px; align-items:flex-start; font-size:12.5px; margin-bottom:6px;}
+  .risk-row:last-child{margin-bottom:0;}
+  .risk-row .badge{flex-shrink:0;}
+
+  @media (max-width:640px){
+    .m-cols{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Portfólio de Projetos — DETI/GETI</h1>
+    <p>Visão consolidada dos projetos em andamento. Clique num card para ver o onpage completo.</p>
+  </div>
+  <div class="source-info">
+    <div id="source-label">Carregando dados…</div>
+    <button id="refresh-btn">Atualizar agora</button>
+  </div>
+</header>
+
+<div class="summary" id="summary"></div>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Buscar projeto…" />
+  <select id="filter-status">
+    <option value="">Status: todos</option>
+    <option value="Vermelho">Crítico</option>
+    <option value="Amarelo">Atenção</option>
+    <option value="Verde">No prazo</option>
+  </select>
+  <select id="filter-tier">
+    <option value="">Tier: todos</option>
+    <option value="1">Tier 1</option>
+    <option value="2">Tier 2</option>
+    <option value="3">Tier 3</option>
+  </select>
+  <select id="filter-area">
+    <option value="">Área: todas</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">&#10005;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+// ======================================================================
+// CONFIGURAÇÃO — cole aqui o link CSV publicado do seu Google Sheets
+// (Arquivo > Compartilhar > Publicar na web > aba "Projetos" > formato CSV)
+// Deixe em branco para rodar com os dados de exemplo.
+// ======================================================================
+const CONFIG = {
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEPQvTPMEhPnG7mi4Ve2_Hxzq7lMv2-cbBajB7rOopkvz7YUHv6wk057-karAZq1E9rmV-b0NdjAbp/pub?gid=0&single=true&output=csv"
+};
+
+const STATUS_MAP = {
+  Verde:    { label: "No prazo", bg: "var(--green-bg)", color: "var(--green)", rank: 2 },
+  Amarelo:  { label: "Atenção",  bg: "var(--amber-bg)", color: "var(--amber)", rank: 1 },
+  Vermelho: { label: "Crítico",  bg: "var(--red-bg)",   color: "var(--red)",   rank: 0 },
+};
+const SEV_MAP = {
+  Alto:  { bg: "var(--red-bg)",   color: "var(--red)" },
+  Médio: { bg: "var(--amber-bg)", color: "var(--amber)" },
+  Baixo: { bg: "var(--gray-bg)",  color: "var(--gray)" },
+};
+
+const SAMPLE_CSV = `id,nome_projeto,tier,status,objetivo,avanco_fisico,sponsor,lider_tecnico,gerente_projeto,area_negocio,orcado,realizado,eac,data_inicio,data_fim_baseline,data_fim_atual,fase_atual,atividades_executadas,proximas_entregas,risco1_severidade,risco1_texto,risco2_severidade,risco2_texto,risco3_severidade,risco3_texto,ultima_atualizacao,responsavel
+"opera-cloud-sauipe","Migração Opera Cloud - Costa do Sauípe","1","Amarelo","Consolidar reservas e financeiro num único PMS, eliminando integrações manuais com o Infotravel","62","Diretoria DETI","Alimpio","Wenderson Leal","Hotelaria / Reservas","480000","310000","505000","2026-02-01","2026-11-30","2026-12-15","Homologação","Migração de dados concluída para INCASA | Testes de integração OXI finalizados | Treinamento da equipe de reservas (turma 1)","Go-live piloto - 20/07 | Integração financeira homologada - 31/07 | Treinamento turma 2 - 05/08","Alto","Integração financeira depende de ajuste no fornecedor Inventti - sem previsão confirmada","Médio","Capacidade da equipe de reservas para operar em paralelo (sistema antigo + novo)","","","2026-07-08","Wenderson"
+"portal-aviva-hogarth","Portal Aviva - Fase 1 (Hogarth)","1","Vermelho","Novo portal institucional e transacional Aviva, com CMS unificado e integrações a Omnibees/Multiclubes/CDP","78","Diretoria DETI","Victor Hugo","Wenderson Leal","Marketing / Digital","920000","890000","1050000","2025-08-01","2026-06-30","Indefinido","Disputa contratual","Análise de não conformidades documentais concluída | Dossiê estratégico entregue à diretoria","Reunião de negociação com Hogarth | Decisão da diretoria sobre aceite formal","Alto","Fornecedor pressiona aceite formal para faturar sustentação sem gaps técnicos resolvidos","Alto","Sem SLA formalizado para os gaps identificados no escopo entregue","","","2026-07-07","Wenderson"
+"homolog-multiclubes-v14","Homologação Multiclubes v14","2","Verde","Validar a nova versão do sistema de ticketing/PDV antes do go-live em produção","91","Diretoria DETI","Pedro","Wallace","Operações / Parques","0","0","0","2026-05-01","2026-07-20","2026-07-20","Testes finais","183 cenários mapeados | 167 cenários homologados","Homologar 16 cenários restantes | Go-live em produção - 20/07","Baixo","Pequeno atraso possível na disponibilidade do ambiente de homologação","","","","","2026-07-06","Wallace"
+"validador-deti","Validador de Documentos DETI (QR Code)","3","Verde","Autenticar digitalmente documentos emitidos pela DETI via QR code","100","Coordenação de Soluções","Wenderson Leal","Wenderson Leal","TI Interna","0","0","0","2026-06-01","2026-06-20","2026-06-18","Concluído","Ferramenta publicada no GitHub Pages | Testes de validação realizados","Nenhuma - projeto encerrado, apenas manutenção sob demanda","","","","","","","2026-06-18","Wenderson"
+`;
+
+let PROJECTS = [];
+
+function esc(s){
+  return (s ?? "").toString()
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;");
+}
+function splitList(s){
+  return (s || "").split("|").map(x => x.trim()).filter(Boolean);
+}
+function parseNum(s){
+  const n = parseFloat((s ?? "0").toString().replace(/[^\d.-]/g,""));
+  return isNaN(n) ? 0 : n;
+}
+function fmtMoney(n){
+  return "R$ " + Math.round(n).toLocaleString("pt-BR");
+}
+
+function rowToProject(r){
+  const riscos = [
+    { sev: (r.risco1_severidade||"").trim(), texto: (r.risco1_texto||"").trim() },
+    { sev: (r.risco2_severidade||"").trim(), texto: (r.risco2_texto||"").trim() },
+    { sev: (r.risco3_severidade||"").trim(), texto: (r.risco3_texto||"").trim() },
+  ].filter(x => x.texto);
+
+  return {
+    id: r.id || r.nome_projeto,
+    nome: r.nome_projeto || "(sem nome)",
+    tier: parseInt(r.tier) || 3,
+    status: (r.status || "").trim() || "Verde",
+    objetivo: r.objetivo || "",
+    avanco: Math.max(0, Math.min(100, parseNum(r.avanco_fisico))),
+    sponsor: r.sponsor || "—",
+    liderTecnico: r.lider_tecnico || "—",
+    gerenteProjeto: r.gerente_projeto || "—",
+    areaNegocio: r.area_negocio || "—",
+    orcado: parseNum(r.orcado),
+    realizado: parseNum(r.realizado),
+    eac: parseNum(r.eac),
+    dataInicio: r.data_inicio || "—",
+    dataFimBaseline: r.data_fim_baseline || "—",
+    dataFimAtual: r.data_fim_atual || "—",
+    faseAtual: r.fase_atual || "—",
+    atividades: splitList(r.atividades_executadas),
+    proximas: splitList(r.proximas_entregas),
+    riscos,
+    ultimaAtualizacao: r.ultima_atualizacao || "—",
+    responsavel: r.responsavel || "—",
+  };
+}
+
+function loadFromCsv(csvText, sourceLabel){
+  const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+  PROJECTS = (parsed.data || []).map(rowToProject).filter(p => p.nome && p.nome !== "(sem nome)");
+  document.getElementById("source-label").textContent = sourceLabel;
+  populateAreaFilter();
+  render();
+}
+
+function fetchLive(){
+  const url = CONFIG.SHEET_CSV_URL.trim();
+  if(!url){
+    loadFromCsv(SAMPLE_CSV, "Dados de exemplo — configure SHEET_CSV_URL no código");
+    return;
+  }
+  document.getElementById("source-label").textContent = "Atualizando…";
+  fetch(url)
+    .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(text => loadFromCsv(text, "Fonte: Google Sheets — atualizado " + new Date().toLocaleString("pt-BR")))
+    .catch(err => {
+      console.error(err);
+      loadFromCsv(SAMPLE_CSV, "Não foi possível carregar o Google Sheets — mostrando dados de exemplo");
+    });
+}
+
+function populateAreaFilter(){
+  const sel = document.getElementById("filter-area");
+  const current = sel.value;
+  const areas = [...new Set(PROJECTS.map(p => p.areaNegocio).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Área: todas</option>' +
+    areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  sel.value = current;
+}
+
+function renderSummary(list){
+  const counts = { Vermelho: 0, Amarelo: 0, Verde: 0 };
+  list.forEach(p => { if(counts[p.status] !== undefined) counts[p.status]++; });
+  const el = document.getElementById("summary");
+  el.innerHTML = `
+    <div class="pill"><div class="n">${list.length}</div><div class="l">Total de projetos</div></div>
+    <div class="pill pill-red"><div class="n">${counts.Vermelho}</div><div class="l">Crítico</div></div>
+    <div class="pill pill-amber"><div class="n">${counts.Amarelo}</div><div class="l">Atenção</div></div>
+    <div class="pill pill-green"><div class="n">${counts.Verde}</div><div class="l">No prazo</div></div>
+  `;
+}
+
+function cardHtml(p){
+  const st = STATUS_MAP[p.status] || STATUS_MAP.Verde;
+  const nextItem = p.proximas[0] || "Sem próxima entrega registrada";
+  return `
+    <div class="card" data-id="${esc(p.id)}">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${esc(p.nome)}</div>
+          <div class="tier-tag">Tier ${esc(p.tier)} · ${esc(p.areaNegocio)}</div>
+        </div>
+        <span class="badge" style="background:${st.bg}; color:${st.color};">${st.label}</span>
+      </div>
+      <div class="card-obj">${esc(p.objetivo)}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${p.avanco}%; background:${st.color};"></div></div>
+      <div class="card-meta"><span>Avanço: ${p.avanco}%</span><span>Sponsor: ${esc(p.sponsor)}</span></div>
+      <div class="card-next">Próximo: <b>${esc(nextItem)}</b></div>
+    </div>
+  `;
+}
+
+function applyFilters(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const st = document.getElementById("filter-status").value;
+  const tier = document.getElementById("filter-tier").value;
+  const area = document.getElementById("filter-area").value;
+
+  return PROJECTS.filter(p =>
+    (!q || p.nome.toLowerCase().includes(q)) &&
+    (!st || p.status === st) &&
+    (!tier || String(p.tier) === tier) &&
+    (!area || p.areaNegocio === area)
+  );
+}
+
+function render(){
+  let list = applyFilters();
+  list = list.slice().sort((a,b) => {
+    const ra = (STATUS_MAP[a.status]||STATUS_MAP.Verde).rank, rb = (STATUS_MAP[b.status]||STATUS_MAP.Verde).rank;
+    if(ra !== rb) return ra - rb;
+    if(a.tier !== b.tier) return a.tier - b.tier;
+    return a.nome.localeCompare(b.nome);
+  });
+
+  renderSummary(list);
+  const grid = document.getElementById("grid");
+  if(list.length === 0){
+    grid.innerHTML = "";
+    grid.insertAdjacentHTML("afterend", "");
+    grid.innerHTML = `<div class="empty">Nenhum projeto encontrado com esses filtros.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(cardHtml).join("");
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => openModal(card.dataset.id));
+  });
+}
+
+function openModal(id){
+  const p = PROJECTS.find(x => x.id === id);
+  if(!p) return;
+  const st = STATUS_MAP[p.status] || STATUS_MAP.Verde;
+
+  const riskRows = p.riscos.length
+    ? p.riscos.map(r => {
+        const sev = SEV_MAP[r.sev] || SEV_MAP.Baixo;
+        return `<div class="risk-row">
+          <span class="badge" style="background:${sev.bg}; color:${sev.color};">${esc(r.sev || "—")}</span>
+          <span>${esc(r.texto)}</span>
+        </div>`;
+      }).join("")
+    : `<div class="risk-row"><span>Nenhum risco ativo registrado.</span></div>`;
+
+  document.getElementById("modal-content").innerHTML = `
+    <h2 class="m-title">${esc(p.nome)}</h2>
+    <p class="m-obj">Objetivo: ${esc(p.objetivo)}</p>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span class="badge" style="background:${st.bg}; color:${st.color};">${st.label}</span>
+      <span style="font-size:11.5px; color:var(--muted);">Atualizado em ${esc(p.ultimaAtualizacao)} por ${esc(p.responsavel)}</span>
+    </div>
+    <div class="m-progress-row"><span>Avanço físico</span><b>${p.avanco}%</b></div>
+    <div class="m-bar-bg"><div class="m-bar-fill" style="width:${p.avanco}%; background:${st.color};"></div></div>
+
+    <div class="m-gov">
+      <div class="m-box"><div class="l">Sponsor</div><div class="v">${esc(p.sponsor)}</div></div>
+      <div class="m-box"><div class="l">Líder técnico</div><div class="v">${esc(p.liderTecnico)}</div></div>
+      <div class="m-box"><div class="l">Gerente do projeto</div><div class="v">${esc(p.gerenteProjeto)}</div></div>
+      <div class="m-box"><div class="l">Área de negócio</div><div class="v">${esc(p.areaNegocio)}</div></div>
+    </div>
+
+    <div class="m-cols">
+      <div class="m-col">
+        <h4>Financeiro</h4>
+        <table>
+          <tr><td>Orçado</td><td>${fmtMoney(p.orcado)}</td></tr>
+          <tr><td>Realizado</td><td>${fmtMoney(p.realizado)}</td></tr>
+          <tr><td>Projeção final (EAC)</td><td>${fmtMoney(p.eac)}</td></tr>
+        </table>
+      </div>
+      <div class="m-col">
+        <h4>Cronograma macro</h4>
+        <table>
+          <tr><td>Início</td><td>${esc(p.dataInicio)}</td></tr>
+          <tr><td>Fim previsto (baseline)</td><td>${esc(p.dataFimBaseline)}</td></tr>
+          <tr><td>Fim projetado (atual)</td><td>${esc(p.dataFimAtual)}</td></tr>
+          <tr><td>Fase atual</td><td>${esc(p.faseAtual)}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="m-cols">
+      <div class="m-col">
+        <h4>Executado no período</h4>
+        <ul>${p.atividades.map(a => `<li>${esc(a)}</li>`).join("") || "<li>Nada registrado.</li>"}</ul>
+      </div>
+      <div class="m-col">
+        <h4>Próximas entregas</h4>
+        <ul>${p.proximas.map(a => `<li>${esc(a)}</li>`).join("") || "<li>Nada registrado.</li>"}</ul>
+      </div>
+    </div>
+
+    <div class="m-risks">
+      <h4>Riscos e dependências</h4>
+      ${riskRows}
+    </div>
+  `;
+  document.getElementById("overlay").classList.add("open");
+}
+
+document.getElementById("modal-close").addEventListener("click", () => {
+  document.getElementById("overlay").classList.remove("open");
+});
+document.getElementById("overlay").addEventListener("click", (e) => {
+  if(e.target.id === "overlay") document.getElementById("overlay").classList.remove("open");
+});
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("filter-status").addEventListener("change", render);
+document.getElementById("filter-tier").addEventListener("change", render);
+document.getElementById("filter-area").addEventListener("change", render);
+document.getElementById("refresh-btn").addEventListener("click", fetchLive);
+
+fetchLive();
+</script>
+</body>
+</html>
